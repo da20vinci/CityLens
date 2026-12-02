@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CityLens – Global City Explorer</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <h1>CityLens</h1>
+    <p>Explore any city: country info, currency, weather, facilities and tourist attractions.</p>
+  </header>
+
+  <main>
+    <section id="location-section">
+      <h2>Choose a destination</h2>
+      <label for="country-select">Country</label>
+      <select id="country-select"></select>
+      <label for="city-input">City</label>
+      <select id="city-input">
+        <option value="">Choose a country first</option>
+      </select>
+      <p><button id="explore-btn" type="button">Explore</button></p>
+      <p id="status-message" role="status"></p>
+    </section>
+
+    <section id="country-info" hidden></section>
+
+    <section id="currency-section" hidden>
+      <h2>Currency</h2>
+      <p id="currency-rate"></p>
+      <label for="currency-amount">Amount in USD</label>
+      <input id="currency-amount" type="number" value="100" min="0">
+      <p id="currency-result"></p>
+    </section>
+
+    <section id="tourism" hidden>
+      <h2 class="tl-section-title">About the city</h2>
+      <div id="city-intro"></div>
+      <h2 class="tl-section-title">Top tourist attractions <small>nearby</small></h2>
+      <div id="nearby-places"></div>
+    </section>
+  </main>
+
+  <script src="js/countries.js"></script>
+  <script src="js/geocoding.js"></script>
+  <script src="js/currency.js"></script>
+  <script src="js/wikipedia.js"></script>
+  <script src="js/dashboard.js"></script>
+</body>
+</html>
