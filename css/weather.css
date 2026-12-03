@@ -1,0 +1,172 @@
+.weather-demo *, .weather-section * { box-sizing: border-box; }
+
+.weather-demo {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  background: #f3f4f6;
+  color: #1c2733;
+}
+
+.weather-demo .page {
+  max-width: 1150px;
+  margin: 0 auto;
+  padding: 24px 16px 48px;
+}
+
+.weather-demo h1 { margin: 0 0 16px; color: #0f766e; }
+
+/* ----- Location form ----- */
+.weather-demo .location-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: flex-end;
+  background: #fff;
+  border: 1px solid #d1d5db;
+  border-radius: 10px;
+  padding: 12px 16px;
+  margin-bottom: 20px;
+}
+.weather-demo .location-form label { display: flex; flex-direction: column; font-size: 13px; gap: 4px; }
+.weather-demo .location-form input {
+  padding: 8px 10px;
+  border: 1px solid #c4d2e0;
+  border-radius: 6px;
+  font-size: 14px;
+  width: 140px;
+}
+.weather-demo .location-form button {
+  padding: 9px 16px;
+  border: 0;
+  border-radius: 6px;
+  background: #0f766e;
+  color: #fff;
+  font-size: 14px;
+  cursor: pointer;
+}
+.weather-demo .location-form button:hover { background: #115e59; }
+
+/* ----- Weather section ----- */
+.weather-section {
+  margin-top: 32px;
+  color: #1f2937;
+}
+
+.weather-section .section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.weather-section .section-header h2 { margin: 0; font-size: 22px; }
+
+.weather-section .unit-toggle { display: inline-flex; border: 1px solid #c4d2e0; border-radius: 8px; overflow: hidden; }
+.weather-section .unit-toggle button {
+  border: 0;
+  background: #fff;
+  padding: 6px 14px;
+  font-size: 14px;
+  cursor: pointer;
+}
+.weather-section .unit-toggle button.active { background: #0f766e; color: #fff; }
+
+.weather-section .status { margin: 8px 0; padding: 10px 12px; border-radius: 8px; font-size: 14px; }
+.weather-section .status.loading { background: #ccfbf1; color: #0f766e; }
+.weather-section .status.error { background: #fdeceb; color: #b3261e; }
+
+.weather-section .location-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 12px; margin-bottom: 12px; }
+.weather-section .location-line h3 { margin: 0; font-size: 22px; }
+.weather-section .location-line span { color: #4a5b6c; }
+
+.weather-section .cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 12px;
+}
+.weather-section .card {
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 16px;
+  box-shadow: 0 4px 18px rgba(15, 23, 42, 0.08);
+  padding: 16px;
+}
+.weather-section .card-label { font-size: 13px; color: #5a6b7c; margin-bottom: 6px; }
+.weather-section .card-value { font-size: 28px; font-weight: 600; }
+.weather-section .card-sub { font-size: 13px; color: #4a5b6c; margin-top: 4px; }
+.weather-section .clock-card .card-value { font-variant-numeric: tabular-nums; }
+
+.weather-section .forecast-title { margin: 22px 0 10px; font-size: 16px; }
+.weather-section .forecast-row {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+}
+.weather-section .forecast-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 12px 8px;
+  text-align: center;
+}
+.weather-section .forecast-day { font-size: 14px; font-weight: 600; }
+.weather-section .forecast-icon { font-size: 30px; margin: 6px 0; }
+.weather-section .forecast-condition { font-size: 14px; }
+.weather-section .forecast-temps { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 12px; padding-top: 8px; margin-top: auto; font-size: 13px; }
+.weather-section .forecast-temps span { white-space: nowrap; }
+.weather-section .forecast-low { color: #4a5b6c; }
+
+@media (max-width: 760px) {
+  .weather-section .forecast-row { grid-template-columns: 1fr; }
+  .weather-section .forecast-card {
+    display: grid;
+    grid-template-columns: 40px minmax(0, 1fr) auto;
+    grid-template-areas: "icon day temps" "icon condition temps";
+    gap: 2px 10px;
+    text-align: left;
+  }
+  .weather-section .forecast-day { grid-area: day; }
+  .weather-section .forecast-icon { grid-area: icon; text-align: center; }
+  .weather-section .forecast-condition { grid-area: condition; }
+  .weather-section .forecast-temps { grid-area: temps; flex-direction: column; padding: 0; margin: 0; }
+}
+
+@media (max-width: 520px) {
+  .weather-demo .location-form input { width: 100%; }
+  .weather-demo .location-form label { width: 100%; }
+  .weather-section .section-header { flex-wrap: wrap; }
+}
+
+/* ---------- Hourly row, daily rain, sunrise/sunset (ported from the Flutter app) ---------- */
+
+.weather-section .sun-value { font-size: 20px; white-space: nowrap; }
+
+.weather-section .hourly-row {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 6px;
+}
+.weather-section .hourly-cell {
+  flex: 0 0 72px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 10px 6px;
+  font-size: 13px;
+}
+.weather-section .hourly-time { color: #4a5b6c; font-weight: 600; }
+.weather-section .hourly-icon { font-size: 22px; }
+
+.weather-section .forecast-rain { font-size: 12px; color: #2563eb; margin-top: 6px; }
+
+@media (max-width: 760px) {
+  .weather-section .forecast-rain { grid-column: 2 / 3; margin-top: 0; }
+}

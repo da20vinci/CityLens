@@ -11,15 +11,21 @@ window.CityLens = window.CityLens || {};
   const $ = (id) => document.getElementById(id);
 
   async function explore() {
-    const select = $("country-select");
-    const countryCode = select.value;
-    const country = select.selectedOptions[0] ? select.selectedOptions[0].textContent : "";
+    const typedCountry = $("country-input").value.trim();
     const city = $("city-input").value.trim();
 
-    if (!countryCode || !city) {
-      CityLens.setStatus("Choose a country and enter a city.");
+    if (!typedCountry || !city) {
+      CityLens.setStatus("Enter a country and a city.");
       return;
     }
+
+    const match = CityLens.countries.findCountry(typedCountry);
+    if (!match) {
+      CityLens.setStatus(`"${typedCountry}" is not a known country. Pick one from the suggestions.`);
+      return;
+    }
+    const country = match.name;     // country name, used by CountriesNow
+    const countryCode = match.Iso2; // country code, used by geocoding
 
     const btn = $("explore-btn");
     btn.disabled = true;
@@ -69,7 +75,9 @@ window.CityLens = window.CityLens || {};
   document.addEventListener("DOMContentLoaded", () => {
     const btn = $("explore-btn");
     if (btn) btn.addEventListener("click", explore);
-    const input = $("city-input");
-    if (input) input.addEventListener("keydown", (e) => { if (e.key === "Enter") explore(); });
+    ["country-input", "city-input"].forEach((id) => {
+      const input = $(id);
+      if (input) input.addEventListener("keydown", (e) => { if (e.key === "Enter") explore(); });
+    });
   });
 })();

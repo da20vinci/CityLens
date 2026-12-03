@@ -1,7 +1,7 @@
 /*
  * CountriesNow API module
  * Loads countries and provides city, population, and currency data.
- * It also builds the country/city selectors and the country information card.
+ * It also powers the country/city search fields and the country information card.
  * Uses the CountriesNow REST API directly through the Fetch API.
  */
 
@@ -83,76 +83,88 @@ window.CityLens = window.CityLens || {};
     return result;
   }
 
-  /* ---------- UI: country dropdown + city autocomplete ---------- */
+  /* ---------- UI: country + city search fields ---------- */
 
-  function fillCityList() {
-    const select = $("city-input");
-    if (!select) return;
-    select.innerHTML = "";
+  // Finds the country whose name matches the typed text (case-insensitive), or null.
+  function findCountry(text) {
+    const q = (text || "").trim().toLowerCase();
+    if (!q || !cache.countries) return null;
+    return cache.countries.find((c) => c.name.toLowerCase() === q) || null;
+  }
 
-    const placeholder = document.createElement("option");
-    placeholder.value = "";
-    placeholder.textContent = currentCities.length ? "Select a city" : "No cities available";
-    select.appendChild(placeholder);
-
-    currentCities.slice().sort((a, b) => a.localeCompare(b)).slice(0, 10).forEach((name) => {
+  // Fills a <datalist> with up to `limit` names containing the typed text
+  // (names that start with it come first).
+  function fillList(listId, names, text, limit) {
+    const list = $(listId);
+    if (!list) return;
+    const q = (text || "").trim().toLowerCase();
+    const matches = names
+      .filter((n) => !q || n.toLowerCase().includes(q))
+      .sort((a, b) => {
+        const sa = a.toLowerCase().startsWith(q) ? 0 : 1;
+        const sb = b.toLowerCase().startsWith(q) ? 0 : 1;
+        return sa - sb || a.localeCompare(b);
+      })
+      .slice(0, limit);
+    list.innerHTML = "";
+    matches.forEach((name) => {
       const opt = document.createElement("option");
       opt.value = name;
-      opt.textContent = name;
-      select.appendChild(opt);
+      list.appendChild(opt);
     });
   }
 
-  async function onCountryChange() {
-    const select = $("country-select");
-    const input = $("city-input");
-    const country = select.selectedOptions[0] ? select.selectedOptions[0].textContent : "";
+  let lastCountry = "";
+
+  async function onCountryInput() {
+    const countryInput = $("country-input");
+    fillList("country-list", (cache.countries || []).map((c) => c.name), countryInput.value, 15);
+
+    const match = findCountry(countryInput.value);
+    const name = match ? match.name : "";
+    if (name === lastCountry) return;
+    lastCountry = name;
+
+    // Country changed: reset the city field and its suggestions.
     currentCities = [];
-    input.value = "";
-    fillCityList("");
-    if (!select.value) return;
+    $("city-input").value = "";
+    fillList("city-list", [], "", 0);
+    if (!match) return;
 
     setStatus("Loading cities...");
     try {
-      currentCities = await getCities(country);
-      fillCityList("");
+      const cities = await getCities(match.name);
+      if (lastCountry !== match.name) return; // user switched country meanwhile
+      currentCities = cities;
+      fillList("city-list", currentCities, "", 15);
       setStatus("");
     } catch (err) {
       // City list missing for this country: the user can still type a city name.
-      setStatus(`No city list for ${country}. Type a city name instead.`);
+      setStatus(`No city list for ${match.name}. Type a city name instead.`);
     }
   }
 
+  function onCityInput() {
+    fillList("city-list", currentCities, $("city-input").value, 15);
+  }
+
   async function initCountrySelector() {
-    const select = $("country-select");
-    const input = $("city-input");
-    if (!select || !input) return;
+    const countryInput = $("country-input");
+    const cityInput = $("city-input");
+    if (!countryInput || !cityInput) return;
 
-    select.innerHTML = "";
-    const loading = document.createElement("option");
-    loading.value = "";
-    loading.textContent = "Loading countries...";
-    select.appendChild(loading);
-
+    countryInput.placeholder = "Loading countries...";
     try {
-      const countries = await getCountries();
-      select.innerHTML = "";
-      const first = document.createElement("option");
-      first.value = "";
-      first.textContent = "Select a country";
-      select.appendChild(first);
-      countries.forEach((c) => {
-        const opt = document.createElement("option");
-        opt.value = c.Iso2; // country code, used by geocoding
-        opt.textContent = c.name; // country name, used by CountriesNow
-        select.appendChild(opt);
-      });
+      await getCountries();
+      countryInput.placeholder = "Type a country...";
+      fillList("country-list", cache.countries.map((c) => c.name), "", 15);
     } catch (err) {
-      loading.textContent = "Could not load countries";
+      countryInput.placeholder = "Could not load countries";
       setStatus("Could not load the country list. Check your connection and reload.");
     }
 
-    select.addEventListener("change", onCountryChange);
+    countryInput.addEventListener("input", onCountryInput);
+    cityInput.addEventListener("input", onCityInput);
   }
 
   /* ---------- UI: country info card (reacts to the shared event) ---------- */
@@ -180,5 +192,5 @@ window.CityLens = window.CityLens || {};
   document.addEventListener("DOMContentLoaded", initCountrySelector);
 
   window.CityLens.setStatus = setStatus;
-  window.CityLens.countries = { getCountries, getCities, getCurrency, getPopulation };
+  window.CityLens.countries = { getCountries, getCities, getCurrency, getPopulation, findCountry };
 })();
