@@ -4,7 +4,7 @@
 
 | Name | Student ID |
 |------|------------|
-| _Name 1_ | _ID 1_ |
+| Sultan Thaer| 1203147 |
 | Ahmad Abulatifa | 1231501 |
 | Yusra Tareq | 1210900 |
 
