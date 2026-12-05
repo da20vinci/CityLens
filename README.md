@@ -42,21 +42,20 @@ because the data comes from the APIs listed above.
 
 1. Clone or download this repository.
 2. Open the `assignment1/CityLens` folder.
-3. Open `index2.html` in a modern web browser (Chrome, Edge or Firefox).
+3. Open `index.html` in a modern web browser (Chrome, Edge or Firefox).
 
 If a browser blocks requests when the file is opened directly, serve the folder from a local
 web server instead. Either of these works:
 
-- **VS Code:** right-click `index2.html` and choose **Open with Live Server** (this needs the Live Server extension).
+- **VS Code:** right-click `index.html` and choose **Open with Live Server** (this needs the Live Server extension).
 - **Python:** run `python -m http.server 8000` inside the `CityLens` folder, then open
-  <http://localhost:8000/index2.html>.
+  <http://localhost:8000/index.html>.
 
 ## Project structure
 
 ```
 CityLens/
-├── index2.html        # main page (all features)
-├── index.html         # earlier version of the page
+├── index.html        # main page (all features)
 ├── css/
 │   ├── style.css      # main styles
 │   └── weather.css    # weather panel styles
